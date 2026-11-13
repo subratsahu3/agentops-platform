@@ -104,6 +104,13 @@ python benchmarks/run_benchmarks.py
 pytest tests/ -v
 ```
 
+### 5. Launch the Interactive Web Dashboard 🖥️
+Start the local server and open the live Command Center in your browser:
+```bash
+python -m uvicorn agentops.api.main:app --app-dir src --reload
+```
+Navigate to **`http://localhost:8000/dashboard`** to interact with the visual DAG, monitor real-time token and latency telemetry, and authorize or reject paused safety gates with one click.
+
 ---
 
 ## 🛠️ Key Components & API Reference
