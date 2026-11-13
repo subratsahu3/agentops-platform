@@ -83,8 +83,8 @@ Benchmarked across $N = 250$ heterogeneous multi-agent reasoning tasks comparing
 ### 1. Installation
 Clone the repository and install dependencies:
 ```bash
-git clone https://github.com/your-username/agentops.git
-cd agentops
+git clone https://github.com/subratsahu3/agentops-platform.git
+cd agentops-platform
 python -m pip install -r requirements.txt
 ```
 
@@ -160,6 +160,20 @@ gate.check_and_intercept(
     payload={"amount_usd": 25000.0}
 )
 ```
+
+---
+
+## ☁️ 24/7 Cloud Deployment (1-Click)
+
+Deploy AgentOps directly to free 24/7 cloud hosting:
+
+### Option A: Render (Free Web Service)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/subratsahu3/agentops-platform)
+1. Click the button above or link your GitHub repo on [Render.com](https://render.com).
+2. Render detects `render.yaml` and deploys the live FastAPI server with the interactive Command Center.
+
+### Option B: Railway / Heroku
+The included `Procfile` is pre-configured for instant zero-configuration deployment on Railway or Heroku.
 
 ---
 

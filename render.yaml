@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: agentops-platform
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn agentops.api.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHONPATH
+        value: src
+      - key: ENVIRONMENT
+        value: production
+    plan: free

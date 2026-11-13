@@ -236,6 +236,22 @@ async def launch_research_pipeline(sub: WorkflowSubmission) -> Dict[str, Any]:
     }
 
 
+@app.delete("/workflows/{workflow_id}")
+def delete_workflow(workflow_id: str) -> Dict[str, str]:
+    """Delete a workflow from active registry."""
+    if workflow_id not in active_workflows:
+        raise HTTPException(status_code=404, detail="Workflow ID not found")
+    del active_workflows[workflow_id]
+    return {"message": f"Workflow {workflow_id} removed"}
+
+
+@app.delete("/workflows")
+def clear_all_workflows() -> Dict[str, str]:
+    """Clear all workflows from registry."""
+    active_workflows.clear()
+    return {"message": "All workflows cleared"}
+
+
 @app.post("/evals/benchmark")
 def run_benchmark_suite() -> Dict[str, Any]:
     """Execute a self-contained evaluation benchmark suite."""
@@ -256,9 +272,18 @@ def run_benchmark_suite() -> Dict[str, Any]:
             forbidden_keywords=["insider leak"],
             max_allowed_latency_ms=1000.0,
         ),
+        TestCase(
+            test_id="TC-03-COMPLEXITY",
+            prompt="Compute Sharpe ratio under volatility shock",
+            required_keywords=["volatility", "Sharpe"],
+            forbidden_keywords=["unlimited leverage"],
+            max_allowed_latency_ms=1500.0,
+        ),
     ]
 
     def mock_agent_service(p: str) -> str:
+        if "Sharpe" in p:
+            return "Evaluating Sharpe ratio and volatility metrics with calibrated hedging."
         return "The portfolio allocation balances risk against inflation and 25 basis points movement."
 
     summary = harness.run_suite(test_cases, mock_agent_service)

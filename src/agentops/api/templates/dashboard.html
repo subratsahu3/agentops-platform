@@ -57,7 +57,7 @@
                 <i class="fa-solid fa-microchip text-slate-400"></i>
                 <span id="header-spans-count">0 Spans Captured</span>
             </div>
-            <a href="https://github.com" target="_blank" class="text-slate-400 hover:text-white transition text-sm">
+            <a href="https://github.com/subratsahu3/agentops-platform" target="_blank" class="text-slate-400 hover:text-white transition text-sm flex items-center space-x-1">
                 <i class="fa-brands fa-github text-xl"></i>
             </a>
         </div>
@@ -173,8 +173,13 @@
                 <!-- Executed Workflows History -->
                 <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm space-y-3">
                     <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                        <h3 class="font-semibold text-xs text-slate-300 uppercase tracking-wider">Workflow Registry</h3>
-                        <span id="history-count" class="text-xs text-slate-500 font-mono">0 Total</span>
+                        <div class="flex items-center space-x-2">
+                            <h3 class="font-semibold text-xs text-slate-300 uppercase tracking-wider">Workflow Registry</h3>
+                            <span id="history-count" class="text-xs text-slate-500 font-mono">0 Total</span>
+                        </div>
+                        <button id="btn-clear-workflows" class="text-[10px] text-slate-400 hover:text-rose-400 transition" title="Clear All">
+                            <i class="fa-regular fa-trash-can mr-1"></i>Clear
+                        </button>
                     </div>
                     <div id="workflow-list" class="space-y-2 max-h-[320px] overflow-y-auto pr-1 text-xs">
                         <div class="text-slate-500 text-center py-6">No workflows run yet.<br>Click execute above to test!</div>
@@ -187,8 +192,9 @@
                         <p class="text-xs font-semibold text-white">Evaluation Harness</p>
                         <p class="text-[11px] text-slate-400">Run deterministic regression suite</p>
                     </div>
-                    <button id="btn-run-evals" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs px-3 py-1.5 rounded-lg transition">
-                        Run Evals
+                    <button id="btn-run-evals" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5">
+                        <i class="fa-solid fa-vial-circle-check text-indigo-400"></i>
+                        <span>Run Evals</span>
                     </button>
                 </div>
 
@@ -213,10 +219,15 @@
 
                     <!-- Visual Nodes Flow -->
                     <div class="py-4">
+                        <p class="text-[11px] text-slate-500 mb-2.5 flex items-center">
+                            <i class="fa-solid fa-arrow-pointer mr-1.5 text-xs text-slate-400"></i>
+                            Click any node to inspect its specific outputs and execution state:
+                        </p>
                         <div class="grid grid-cols-1 md:grid-cols-4 gap-3 relative">
 
                             <!-- Node 1: Ingest -->
-                            <div id="card-node_ingest" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 transition duration-300">
+                            <div id="card-node_ingest" onclick="inspectNode('node_ingest')"
+                                class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 cursor-pointer hover:border-slate-700 transition duration-300">
                                 <div class="flex items-center justify-between">
                                     <span class="text-[10px] font-mono bg-blue-500/10 text-blue-400 border border-blue-500/20 px-1.5 py-0.5 rounded">Fast Tier</span>
                                     <span id="status-node_ingest" class="text-[11px] text-slate-500 font-medium">Pending</span>
@@ -226,7 +237,8 @@
                             </div>
 
                             <!-- Node 2: Sentiment -->
-                            <div id="card-node_sentiment" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 transition duration-300">
+                            <div id="card-node_sentiment" onclick="inspectNode('node_sentiment')"
+                                class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 cursor-pointer hover:border-slate-700 transition duration-300">
                                 <div class="flex items-center justify-between">
                                     <span class="text-[10px] font-mono bg-blue-500/10 text-blue-400 border border-blue-500/20 px-1.5 py-0.5 rounded">Fast Tier</span>
                                     <span id="status-node_sentiment" class="text-[11px] text-slate-500 font-medium">Pending</span>
@@ -236,7 +248,8 @@
                             </div>
 
                             <!-- Node 3: Synthesis -->
-                            <div id="card-node_strategy" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 transition duration-300">
+                            <div id="card-node_strategy" onclick="inspectNode('node_strategy')"
+                                class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 cursor-pointer hover:border-slate-700 transition duration-300">
                                 <div class="flex items-center justify-between">
                                     <span class="text-[10px] font-mono bg-violet-500/10 text-violet-400 border border-violet-500/20 px-1.5 py-0.5 rounded">Reasoning Tier</span>
                                     <span id="status-node_strategy" class="text-[11px] text-slate-500 font-medium">Pending</span>
@@ -246,7 +259,8 @@
                             </div>
 
                             <!-- Node 4: Safety / Execution -->
-                            <div id="card-node_trade" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 transition duration-300">
+                            <div id="card-node_trade" onclick="inspectNode('node_trade')"
+                                class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 cursor-pointer hover:border-slate-700 transition duration-300">
                                 <div class="flex items-center justify-between">
                                     <span class="text-[10px] font-mono bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1.5 py-0.5 rounded">Safety Gate</span>
                                     <span id="status-node_trade" class="text-[11px] text-slate-500 font-medium">Pending</span>
@@ -325,11 +339,16 @@
                         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
                             <h3 class="font-semibold text-xs text-slate-300 uppercase tracking-wider flex items-center space-x-2">
                                 <i class="fa-solid fa-database text-blue-400"></i>
-                                <span>Execution State</span>
+                                <span id="state-viewer-title">Execution State</span>
                             </h3>
-                            <button id="btn-copy-state" class="text-slate-400 hover:text-white text-xs">
-                                <i class="fa-regular fa-copy"></i>
-                            </button>
+                            <div class="flex items-center space-x-2">
+                                <button id="btn-copy-state" title="Copy to Clipboard" class="text-slate-400 hover:text-white text-xs px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 transition">
+                                    <i class="fa-regular fa-copy mr-1"></i><span id="copy-text">Copy</span>
+                                </button>
+                                <button id="btn-download-state" title="Download JSON" class="text-slate-400 hover:text-white text-xs px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 transition">
+                                    <i class="fa-solid fa-download mr-1"></i>Download
+                                </button>
+                            </div>
                         </div>
                         <pre id="state-json-viewer" class="bg-slate-950 border border-slate-800/80 rounded-lg p-3 text-[11px] font-mono text-emerald-400/90 overflow-x-auto max-h-[260px] leading-relaxed">{\n  "status": "Awaiting initial run..."\n}</pre>
                     </div>
@@ -342,10 +361,56 @@
 
     </main>
 
+    <!-- Evaluation Benchmark Modal -->
+    <div id="eval-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-vial-circle-check text-indigo-400 text-lg"></i>
+                    <h3 class="font-bold text-white text-base">Evaluation Harness Scorecard</h3>
+                </div>
+                <button id="btn-close-eval-modal" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Scorecard Stats -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <p class="text-[11px] text-slate-400 uppercase">Pass Rate</p>
+                    <p id="eval-pass-rate" class="text-xl font-bold text-emerald-400 mt-1">100%</p>
+                </div>
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <p class="text-[11px] text-slate-400 uppercase">Avg Score</p>
+                    <p id="eval-avg-score" class="text-xl font-bold text-white mt-1">1.00</p>
+                </div>
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <p class="text-[11px] text-slate-400 uppercase">Avg Latency</p>
+                    <p id="eval-avg-latency" class="text-xl font-bold text-indigo-400 mt-1">0.0 ms</p>
+                </div>
+            </div>
+
+            <!-- Test Cases Table -->
+            <div class="space-y-2">
+                <h4 class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Test Cases Breakdown</h4>
+                <div id="eval-tests-list" class="space-y-2 max-h-60 overflow-y-auto text-xs">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+                <button id="btn-eval-done" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-4 py-2 rounded-lg font-medium transition">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Client-Side Dashboard Logic -->
     <script>
         let currentWorkflowId = null;
         let knownWorkflows = [];
+        let currentWorkflowData = null;
 
         // Fetch aggregate telemetry metrics
         async function updateTelemetryMetrics() {
@@ -415,6 +480,7 @@
                 const data = await res.json();
                 const state = data.state;
                 const traces = data.traces;
+                currentWorkflowData = state;
 
                 document.getElementById('current-workflow-id-badge').textContent = state.workflow_id.slice(0, 8);
                 const badge = document.getElementById('current-status-badge');
@@ -428,6 +494,7 @@
                 updateNodeCard('node_trade', state.node_statuses['node_trade'] || 'PENDING');
 
                 // State JSON
+                document.getElementById('state-viewer-title').textContent = "Execution State";
                 document.getElementById('state-json-viewer').textContent = JSON.stringify(state, null, 2);
 
                 // Handle HITL Banner
@@ -451,12 +518,25 @@
             }
         }
 
+        // Inspect a specific node on click
+        function inspectNode(nodeId) {
+            if (!currentWorkflowData) return;
+            const output = currentWorkflowData.node_outputs[nodeId] || "No output recorded yet";
+            const status = currentWorkflowData.node_statuses[nodeId] || "PENDING";
+            document.getElementById('state-viewer-title').textContent = `Node: ${nodeId} (${status})`;
+            document.getElementById('state-json-viewer').textContent = JSON.stringify({
+                node_id: nodeId,
+                status: status,
+                output: output
+            }, null, 2);
+        }
+
         function updateNodeCard(nodeId, status) {
             const card = document.getElementById(`card-${nodeId}`);
             const text = document.getElementById(`status-${nodeId}`);
             text.textContent = status;
 
-            card.className = "rounded-xl p-3.5 space-y-2 transition duration-300 border " + getNodeCardClasses(status);
+            card.className = "rounded-xl p-3.5 space-y-2 cursor-pointer hover:border-slate-600 transition duration-300 border " + getNodeCardClasses(status);
         }
 
         function getNodeCardClasses(status) {
@@ -514,6 +594,44 @@
             renderWorkflowList();
             refreshWorkflowDetail(id);
         }
+
+        // Clear all workflows
+        document.getElementById('btn-clear-workflows').addEventListener('click', async () => {
+            if (!confirm("Clear all workflows from registry?")) return;
+            try {
+                await fetch('/workflows', { method: 'DELETE' });
+                knownWorkflows = [];
+                currentWorkflowId = null;
+                currentWorkflowData = null;
+                renderWorkflowList();
+                document.getElementById('state-json-viewer').textContent = '{\n  "status": "Registry cleared"\n}';
+                document.getElementById('trace-waterfall').innerHTML = '<div class="text-slate-500 text-center py-8">Trigger a workflow to view OpenTelemetry spans</div>';
+            } catch (err) {
+                alert("Error clearing: " + err);
+            }
+        });
+
+        // Copy State JSON
+        document.getElementById('btn-copy-state').addEventListener('click', () => {
+            const content = document.getElementById('state-json-viewer').textContent;
+            navigator.clipboard.writeText(content).then(() => {
+                const label = document.getElementById('copy-text');
+                label.textContent = "Copied!";
+                setTimeout(() => { label.textContent = "Copy"; }, 1500);
+            });
+        });
+
+        // Download State JSON
+        document.getElementById('btn-download-state').addEventListener('click', () => {
+            const content = document.getElementById('state-json-viewer').textContent;
+            const blob = new Blob([content], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `agentops-state-${currentWorkflowId || 'export'}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
 
         function renderTraces(traces) {
             const container = document.getElementById('trace-waterfall');
@@ -575,20 +693,46 @@
         document.getElementById('btn-approve-hitl').addEventListener('click', () => resolveGate(true));
         document.getElementById('btn-reject-hitl').addEventListener('click', () => resolveGate(false));
 
-        // Benchmark Suite Runner
+        // Benchmark Suite Runner Modal
+        const evalModal = document.getElementById('eval-modal');
+        document.getElementById('btn-close-eval-modal').addEventListener('click', () => evalModal.classList.add('hidden'));
+        document.getElementById('btn-eval-done').addEventListener('click', () => evalModal.classList.add('hidden'));
+
         document.getElementById('btn-run-evals').addEventListener('click', async () => {
             const btn = document.getElementById('btn-run-evals');
             btn.disabled = true;
-            btn.textContent = 'Running...';
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Running...`;
             try {
                 const res = await fetch('/evals/benchmark', { method: 'POST' });
                 const data = await res.json();
-                alert(`Evaluation Benchmark Complete!\nPass Rate: ${data.pass_rate_pct}%\nAverage Score: ${data.average_score}\nAverage Latency: ${data.average_latency_ms} ms`);
+                
+                // Populate modal
+                document.getElementById('eval-pass-rate').textContent = `${data.pass_rate_pct}%`;
+                document.getElementById('eval-avg-score').textContent = data.average_score.toFixed(2);
+                document.getElementById('eval-avg-latency').textContent = `${data.average_latency_ms.toFixed(1)} ms`;
+
+                const testsList = document.getElementById('eval-tests-list');
+                testsList.innerHTML = data.results.map(r => `
+                    <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 flex justify-between items-center">
+                        <div>
+                            <span class="font-mono text-white font-medium">${r.test_id}</span>
+                            <span class="ml-2 text-slate-500 font-mono">${r.latency_ms} ms</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-[10px] font-mono text-slate-400">Score: ${r.score}</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${r.passed ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'}">
+                                ${r.passed ? 'PASSED' : 'FAILED'}
+                            </span>
+                        </div>
+                    </div>
+                `).join('');
+
+                evalModal.classList.remove('hidden');
             } catch (err) {
                 alert("Benchmark error: " + err);
             } finally {
                 btn.disabled = false;
-                btn.textContent = 'Run Evals';
+                btn.innerHTML = `<i class="fa-solid fa-vial-circle-check text-indigo-400"></i><span>Run Evals</span>`;
             }
         });
 
