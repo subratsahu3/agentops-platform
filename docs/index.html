@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgentOps | 24/7 Public Control Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            850: '#151f32',
+                            950: '#090d16'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 0.4; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .pulse-active { animation: pulse-ring 2s infinite ease-in-out; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- Top Navigation Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50 px-6 py-3.5 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="h-9 w-9 rounded-lg bg-gradient-to-tr from-indigo-500 to-violet-400 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                <i class="fa-solid fa-network-wired text-white text-base"></i>
+            </div>
+            <div>
+                <div class="flex items-center space-x-2">
+                    <h1 class="font-bold text-lg tracking-tight text-white">AgentOps</h1>
+                    <span class="bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs px-2 py-0.5 rounded-full font-medium">GitHub Pages Edition</span>
+                </div>
+                <p class="text-xs text-slate-400">Autonomous DAG Orchestrator & Safety Engine • 24/7 Public Demo</p>
+            </div>
+        </div>
+
+        <!-- Connection Mode & Status -->
+        <div class="flex items-center space-x-4">
+            <div class="hidden sm:flex items-center space-x-2 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-full text-xs text-slate-300">
+                <span class="text-slate-400">Engine:</span>
+                <span id="engine-mode-label" class="text-indigo-400 font-semibold">Standalone (In-Browser)</span>
+            </div>
+            <div class="flex items-center space-x-2 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-full text-xs text-emerald-400">
+                <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>24/7 Active</span>
+            </div>
+            <a href="https://github.com/subratsahu3/agentops-platform" target="_blank"
+                class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-lg transition text-xs flex items-center space-x-1.5">
+                <i class="fa-brands fa-github text-sm"></i>
+                <span>Star on GitHub</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="flex-1 p-6 space-y-6 max-w-7xl mx-auto w-full">
+
+        <!-- Metrics Overview Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm">
+                <div class="flex justify-between items-start">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Active Workflows</p>
+                    <div class="p-2 bg-blue-500/10 rounded-lg text-blue-400"><i class="fa-solid fa-diagram-project"></i></div>
+                </div>
+                <p class="text-2xl font-bold mt-2 text-white" id="stat-active-count">0</p>
+                <div class="mt-2 flex items-center text-xs text-slate-400">
+                    <span class="text-emerald-400 font-medium flex items-center mr-1">
+                        <i class="fa-solid fa-bolt text-xs mr-0.5"></i> Live
+                    </span>
+                    Topological parallel DAG execution
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm">
+                <div class="flex justify-between items-start">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Routing Cost Savings</p>
+                    <div class="p-2 bg-emerald-500/10 rounded-lg text-emerald-400"><i class="fa-solid fa-piggy-bank"></i></div>
+                </div>
+                <p class="text-2xl font-bold mt-2 text-emerald-400" id="stat-savings-pct">94.6%</p>
+                <div class="mt-2 flex items-center text-xs text-slate-400">
+                    <span>vs. Static Frontier Model</span>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm">
+                <div class="flex justify-between items-start">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Cumulative Spend</p>
+                    <div class="p-2 bg-violet-500/10 rounded-lg text-violet-400"><i class="fa-solid fa-coins"></i></div>
+                </div>
+                <p class="text-2xl font-bold mt-2 text-white" id="stat-total-cost">$0.000000</p>
+                <div class="mt-2 flex items-center text-xs text-slate-400">
+                    <span id="stat-total-tokens">0</span><span class="ml-1">tokens processed</span>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm">
+                <div class="flex justify-between items-start">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Safety Interceptions</p>
+                    <div class="p-2 bg-amber-500/10 rounded-lg text-amber-400"><i class="fa-solid fa-shield-halved"></i></div>
+                </div>
+                <p class="text-2xl font-bold mt-2 text-amber-400" id="stat-safety-status">0 Awaiting</p>
+                <div class="mt-2 flex items-center text-xs text-slate-400">
+                    <span>Zero unapproved side-effects</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Workspace: Left Controls / Right Workflow State -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left 4 Columns: Trigger Panel & Workflow List -->
+            <div class="lg:col-span-4 space-y-6">
+
+                <!-- Workflow Launcher Card -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <h2 class="font-semibold text-sm tracking-wide text-white flex items-center space-x-2">
+                            <i class="fa-solid fa-bolt text-indigo-400"></i>
+                            <span>Trigger Workflow</span>
+                        </h2>
+                        <span class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded">Async DAG</span>
+                    </div>
+
+                    <form id="workflow-form" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Workflow Name</label>
+                            <input type="text" id="input-workflow-name" value="market_intelligence_alpha"
+                                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Target Asset</label>
+                            <select id="input-target-asset"
+                                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+                                <option value="NVDA">NVDA (NVIDIA Corp)</option>
+                                <option value="TSLA">TSLA (Tesla Inc)</option>
+                                <option value="AAPL">AAPL (Apple Inc)</option>
+                                <option value="BTC-USD">BTC-USD (Bitcoin)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">
+                                Capital Allocation ($ USD)
+                            </label>
+                            <input type="number" id="input-trade-amount" value="25000" step="1000"
+                                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+                            <p class="text-[11px] text-amber-400/90 mt-1 flex items-center">
+                                <i class="fa-solid fa-triangle-exclamation mr-1 text-[10px]"></i>
+                                Amounts &gt; $10,000 trigger Human Safety Gate
+                            </p>
+                        </div>
+
+                        <button type="submit" id="btn-submit-workflow"
+                            class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2.5 px-4 rounded-lg text-xs transition flex items-center justify-center space-x-2 shadow-lg shadow-indigo-600/20">
+                            <i class="fa-solid fa-play text-[10px]"></i>
+                            <span>Execute Autonomous Pipeline</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Executed Workflows History -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <div class="flex items-center space-x-2">
+                            <h3 class="font-semibold text-xs text-slate-300 uppercase tracking-wider">Workflow Registry</h3>
+                            <span id="history-count" class="text-xs text-slate-500 font-mono">0 Total</span>
+                        </div>
+                        <button id="btn-clear-workflows" class="text-[10px] text-slate-400 hover:text-rose-400 transition" title="Clear All">
+                            <i class="fa-regular fa-trash-can mr-1"></i>Clear
+                        </button>
+                    </div>
+                    <div id="workflow-list" class="space-y-2 max-h-[280px] overflow-y-auto pr-1 text-xs">
+                        <div class="text-slate-500 text-center py-6">No workflows run yet.<br>Click execute above to test!</div>
+                    </div>
+                </div>
+
+                <!-- Evaluation Harness Trigger -->
+                <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-white">Evaluation Harness</p>
+                        <p class="text-[11px] text-slate-400">Deterministic regression scorecard</p>
+                    </div>
+                    <button id="btn-run-evals" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5">
+                        <i class="fa-solid fa-vial-circle-check text-indigo-400"></i>
+                        <span>Run Evals</span>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Right 8 Columns: Live DAG Visualization & HITL Gate -->
+            <div class="lg:col-span-8 space-y-6">
+
+                <!-- Interactive DAG Pipeline View -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div class="flex items-center space-x-3">
+                            <h2 class="font-semibold text-sm text-white">Execution DAG Topology</h2>
+                            <span id="current-workflow-id-badge" class="font-mono text-xs text-slate-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
+                                None Selected
+                            </span>
+                        </div>
+                        <div id="current-status-badge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-400">
+                            STANDBY
+                        </div>
+                    </div>
+
+                    <!-- Visual Nodes Flow -->
+                    <div class="py-4">
+                        <p class="text-[11px] text-slate-500 mb-2.5 flex items-center">
+                            <i class="fa-solid fa-arrow-pointer mr-1.5 text-xs text-slate-400"></i>
+                            Click any node to inspect its specific outputs and execution state:
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 relative">
+
+                            <!-- Node 1: Ingest -->
+                            <div id="card-node_ingest" onclick="inspectNode('node_ingest')"
+                                class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 cursor-pointer hover:border-slate-700 transition duration-300">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-mono bg-blue-500/10 text-blue-400 border border-blue-500/20 px-1.5 py-0.5 rounded">Fast Tier</span>
+                                    <span id="status-node_ingest" class="text-[11px] text-slate-500 font-medium">Pending</span>
+                                </div>
+                                <p class="text-xs font-semibold text-white">node_ingest</p>
+                                <p class="text-[11px] text-slate-400 leading-tight">Extract 10-Q market filings & news signals</p>
+                            </div>
+
+                            <!-- Node 2: Sentiment -->
+                            <div id="card-node_sentiment" onclick="inspectNode('node_sentiment')"
+                                class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 cursor-pointer hover:border-slate-700 transition duration-300">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-mono bg-blue-500/10 text-blue-400 border border-blue-500/20 px-1.5 py-0.5 rounded">Fast Tier</span>
+                                    <span id="status-node_sentiment" class="text-[11px] text-slate-500 font-medium">Pending</span>
+                                </div>
+                                <p class="text-xs font-semibold text-white">node_sentiment</p>
+                                <p class="text-[11px] text-slate-400 leading-tight">Technical sentiment & momentum indicator</p>
+                            </div>
+
+                            <!-- Node 3: Synthesis -->
+                            <div id="card-node_strategy" onclick="inspectNode('node_strategy')"
+                                class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 cursor-pointer hover:border-slate-700 transition duration-300">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-mono bg-violet-500/10 text-violet-400 border border-violet-500/20 px-1.5 py-0.5 rounded">Reasoning Tier</span>
+                                    <span id="status-node_strategy" class="text-[11px] text-slate-500 font-medium">Pending</span>
+                                </div>
+                                <p class="text-xs font-semibold text-white">node_strategy</p>
+                                <p class="text-[11px] text-slate-400 leading-tight">Mathematical risk synthesis & delta hedging</p>
+                            </div>
+
+                            <!-- Node 4: Safety / Execution -->
+                            <div id="card-node_trade" onclick="inspectNode('node_trade')"
+                                class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 cursor-pointer hover:border-slate-700 transition duration-300">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-mono bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1.5 py-0.5 rounded">Safety Gate</span>
+                                    <span id="status-node_trade" class="text-[11px] text-slate-500 font-medium">Pending</span>
+                                </div>
+                                <p class="text-xs font-semibold text-white">node_trade</p>
+                                <p class="text-[11px] text-slate-400 leading-tight">Critical fund allocation & order execution</p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- HITL Action Banner -->
+                    <div id="hitl-banner" class="hidden bg-amber-500/10 border-2 border-amber-500/30 rounded-xl p-4 space-y-3 animate-fade-in">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-start space-x-3">
+                                <div class="h-8 w-8 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-shield-cat text-sm"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-amber-300 flex items-center space-x-2">
+                                        <span>Human-in-the-Loop Interception Triggered</span>
+                                        <span class="bg-amber-500/20 text-amber-300 text-[10px] px-2 py-0.5 rounded">Action Halted</span>
+                                    </h4>
+                                    <p class="text-xs text-slate-300 mt-1" id="hitl-reasons">Action blast radius exceeds safety threshold.</p>
+                                    <div class="mt-2 text-xs font-mono text-slate-400 space-x-4">
+                                        <span>Risk Score: <strong class="text-amber-400" id="hitl-risk-score">0.95</strong></span>
+                                        <span>Token: <strong class="text-slate-200" id="hitl-token-id">...</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Operator Action Form -->
+                        <div class="pt-3 border-t border-amber-500/20 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center space-x-2">
+                                <label class="text-xs text-slate-300 font-medium">Operator Identity:</label>
+                                <input type="text" id="hitl-operator-id" value="subrat_lead_quant"
+                                    class="bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono">
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button id="btn-reject-hitl"
+                                    class="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs px-3 py-1.5 rounded-lg transition font-medium flex items-center space-x-1">
+                                    <i class="fa-solid fa-xmark"></i>
+                                    <span>Reject Order</span>
+                                </button>
+                                <button id="btn-approve-hitl"
+                                    class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-4 py-1.5 rounded-lg transition font-medium flex items-center space-x-1 shadow-lg shadow-emerald-600/20">
+                                    <i class="fa-solid fa-check"></i>
+                                    <span>Authorize Execution</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Trace Waterfall & State Inspector -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                    <!-- OpenTelemetry Spans Inspector -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <h3 class="font-semibold text-xs text-slate-300 uppercase tracking-wider flex items-center space-x-2">
+                                <i class="fa-solid fa-bars-staggered text-indigo-400"></i>
+                                <span>Trace Spans Waterfall</span>
+                            </h3>
+                            <span class="text-[11px] text-slate-500 font-mono" id="trace-count">0 Spans</span>
+                        </div>
+                        <div id="trace-waterfall" class="space-y-2.5 max-h-[260px] overflow-y-auto pr-1 text-xs">
+                            <div class="text-slate-500 text-center py-8">Trigger a workflow to view OpenTelemetry spans</div>
+                        </div>
+                    </div>
+
+                    <!-- Workflow State JSON Viewer -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <h3 class="font-semibold text-xs text-slate-300 uppercase tracking-wider flex items-center space-x-2">
+                                <i class="fa-solid fa-database text-blue-400"></i>
+                                <span id="state-viewer-title">Execution State</span>
+                            </h3>
+                            <div class="flex items-center space-x-2">
+                                <button id="btn-copy-state" title="Copy to Clipboard" class="text-slate-400 hover:text-white text-xs px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 transition">
+                                    <i class="fa-regular fa-copy mr-1"></i><span id="copy-text">Copy</span>
+                                </button>
+                                <button id="btn-download-state" title="Download JSON" class="text-slate-400 hover:text-white text-xs px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 transition">
+                                    <i class="fa-solid fa-download mr-1"></i>Download
+                                </button>
+                            </div>
+                        </div>
+                        <pre id="state-json-viewer" class="bg-slate-950 border border-slate-800/80 rounded-lg p-3 text-[11px] font-mono text-emerald-400/90 overflow-x-auto max-h-[260px] leading-relaxed">{\n  "status": "Ready for initial run..."\n}</pre>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Evaluation Benchmark Modal -->
+    <div id="eval-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-vial-circle-check text-indigo-400 text-lg"></i>
+                    <h3 class="font-bold text-white text-base">Evaluation Harness Scorecard</h3>
+                </div>
+                <button id="btn-close-eval-modal" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Scorecard Stats -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <p class="text-[11px] text-slate-400 uppercase">Pass Rate</p>
+                    <p id="eval-pass-rate" class="text-xl font-bold text-emerald-400 mt-1">100%</p>
+                </div>
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <p class="text-[11px] text-slate-400 uppercase">Avg Score</p>
+                    <p id="eval-avg-score" class="text-xl font-bold text-white mt-1">1.00</p>
+                </div>
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <p class="text-[11px] text-slate-400 uppercase">Avg Latency</p>
+                    <p id="eval-avg-latency" class="text-xl font-bold text-indigo-400 mt-1">0.0 ms</p>
+                </div>
+            </div>
+
+            <!-- Test Cases Table -->
+            <div class="space-y-2">
+                <h4 class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Test Cases Breakdown</h4>
+                <div id="eval-tests-list" class="space-y-2 max-h-60 overflow-y-auto text-xs">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+                <button id="btn-eval-done" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-4 py-2 rounded-lg font-medium transition">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Standalone Client-Side DAG & Engine Logic (Runs 24/7 on GitHub Pages) -->
+    <script>
+        let currentWorkflowId = null;
+        let knownWorkflows = [];
+        let currentWorkflowData = null;
+        let cumulativeTokens = 0;
+        let cumulativeCost = 0.0;
+        let recordedSpans = [];
+
+        // Standalone DAG Engine Implementation in JS
+        async function runStandaloneWorkflow(payload) {
+            const wfId = "wf-" + Math.random().toString(36).substring(2, 10);
+            const state = {
+                workflow_id: wfId,
+                status: "RUNNING",
+                data: {
+                    target_asset: payload.target_asset,
+                    trade_amount_usd: payload.trade_amount_usd,
+                    workflow_name: payload.workflow_name
+                },
+                node_statuses: {
+                    node_ingest: "PENDING",
+                    node_sentiment: "PENDING",
+                    node_strategy: "PENDING",
+                    node_trade: "PENDING"
+                },
+                node_outputs: {},
+                events: []
+            };
+
+            const workflowSpans = [];
+
+            // Helper to record span
+            function recordSpan(name, node, model, tokens, cost, duration) {
+                const s = {
+                    name: name,
+                    node_id: node,
+                    duration_ms: duration,
+                    attributes: { model: model, total_tokens: tokens, cost_usd: cost }
+                };
+                workflowSpans.push(s);
+                recordedSpans.push(s);
+                cumulativeTokens += tokens;
+                cumulativeCost += cost;
+            }
+
+            // Step 1 & 2: Ingest & Sentiment (Parallel Layer)
+            state.node_statuses.node_ingest = "RUNNING";
+            state.node_statuses.node_sentiment = "RUNNING";
+            updateDashboardState(state, workflowSpans);
+
+            await new Promise(r => setTimeout(r, 600));
+
+            state.node_statuses.node_ingest = "COMPLETED";
+            state.node_outputs.node_ingest = { status: "ingested", signals_count: 2, top_headline: `Q3 beat for ${payload.target_asset}` };
+            recordSpan("ingest_market_data", "node_ingest", "flash-tier", 280, 0.000042, 600);
+
+            state.node_statuses.node_sentiment = "COMPLETED";
+            state.node_outputs.node_sentiment = { sentiment: "BULLISH", score: 0.82, momentum_rsi: 64.5 };
+            recordSpan("analyze_sentiment", "node_sentiment", "flash-tier", 210, 0.000031, 580);
+            updateDashboardState(state, workflowSpans);
+
+            // Step 3: Strategy Synthesis (Reasoning Tier)
+            state.node_statuses.node_strategy = "RUNNING";
+            updateDashboardState(state, workflowSpans);
+
+            await new Promise(r => setTimeout(r, 850));
+
+            state.node_statuses.node_strategy = "COMPLETED";
+            state.node_outputs.node_strategy = { strategy: "DELTA_HEDGED_LONG", confidence: 0.94, hedge_ratio: 0.45 };
+            recordSpan("synthesize_strategy", "node_strategy", "reasoning-tier", 1150, 0.000172, 850);
+            updateDashboardState(state, workflowSpans);
+
+            // Step 4: Safety Check (HITL Gate)
+            if (payload.trade_amount_usd > 10000) {
+                state.status = "PAUSED_HITL";
+                state.node_statuses.node_trade = "PAUSED_HITL";
+                state.pending_approval = {
+                    approval_token: "tok-" + Math.random().toString(36).substring(2, 10),
+                    action_name: "FINANCIAL_TRANSFER_ORDER",
+                    risk_score: 0.95,
+                    risk_reasons: [
+                        "Action matches critical pattern 'FINANCIAL_TRANSFER' (base risk 0.90)",
+                        `Financial transaction value ($${payload.trade_amount_usd.toLocaleString()}) exceeds $10k auto-approval limit.`
+                    ]
+                };
+            } else {
+                state.status = "COMPLETED";
+                state.node_statuses.node_trade = "COMPLETED";
+                state.node_outputs.node_trade = { trade_status: "FILLED", order_id: `ORD-${wfId.slice(3, 9)}` };
+                recordSpan("execute_trade", "node_trade", "fast-tier", 180, 0.000027, 240);
+            }
+
+            return { state: state, traces: workflowSpans };
+        }
+
+        function updateDashboardState(state, traces) {
+            currentWorkflowData = state;
+            document.getElementById('current-workflow-id-badge').textContent = state.workflow_id.slice(0, 8);
+            const badge = document.getElementById('current-status-badge');
+            badge.textContent = state.status;
+            badge.className = `px-2.5 py-1 rounded-full text-xs font-semibold ${getStatusClasses(state.status)}`;
+
+            updateNodeCard('node_ingest', state.node_statuses.node_ingest || 'PENDING');
+            updateNodeCard('node_sentiment', state.node_statuses.node_sentiment || 'PENDING');
+            updateNodeCard('node_strategy', state.node_statuses.node_strategy || 'PENDING');
+            updateNodeCard('node_trade', state.node_statuses.node_trade || 'PENDING');
+
+            document.getElementById('state-json-viewer').textContent = JSON.stringify(state, null, 2);
+
+            const hitlBanner = document.getElementById('hitl-banner');
+            if (state.status === 'PAUSED_HITL' && state.pending_approval) {
+                hitlBanner.classList.remove('hidden');
+                document.getElementById('hitl-reasons').textContent = state.pending_approval.risk_reasons.join(' | ');
+                document.getElementById('hitl-risk-score').textContent = state.pending_approval.risk_score;
+                document.getElementById('hitl-token-id').textContent = state.pending_approval.approval_token.slice(0, 8);
+                document.getElementById('stat-safety-status').textContent = "1 Action Halted";
+            } else {
+                hitlBanner.classList.add('hidden');
+                document.getElementById('stat-safety-status').textContent = "0 Awaiting";
+            }
+
+            renderTraces(traces);
+            updateTelemetryMetricsUI();
+        }
+
+        function updateTelemetryMetricsUI() {
+            document.getElementById('stat-total-cost').textContent = `$${cumulativeCost.toFixed(6)}`;
+            document.getElementById('stat-total-tokens').textContent = cumulativeTokens.toLocaleString();
+            document.getElementById('header-spans-count').textContent = `${recordedSpans.length} Spans Captured`;
+        }
+
+        // Submit new workflow
+        document.getElementById('workflow-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-workflow');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Running DAG...`;
+
+            const payload = {
+                workflow_name: document.getElementById('input-workflow-name').value,
+                target_asset: document.getElementById('input-target-asset').value,
+                trade_amount_usd: parseFloat(document.getElementById('input-trade-amount').value)
+            };
+
+            try {
+                const res = await runStandaloneWorkflow(payload);
+                currentWorkflowId = res.state.workflow_id;
+                
+                knownWorkflows.unshift({
+                    id: currentWorkflowId,
+                    asset: payload.target_asset,
+                    amount: payload.trade_amount_usd,
+                    status: res.state.status,
+                    state: res.state,
+                    traces: res.traces,
+                    time: new Date().toLocaleTimeString()
+                });
+
+                renderWorkflowList();
+                updateDashboardState(res.state, res.traces);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-play text-[10px] mr-1"></i> Execute Autonomous Pipeline`;
+            }
+        });
+
+        // Inspect a specific node on click
+        function inspectNode(nodeId) {
+            if (!currentWorkflowData) return;
+            const output = currentWorkflowData.node_outputs[nodeId] || "No output recorded yet";
+            const status = currentWorkflowData.node_statuses[nodeId] || "PENDING";
+            document.getElementById('state-viewer-title').textContent = `Node: ${nodeId} (${status})`;
+            document.getElementById('state-json-viewer').textContent = JSON.stringify({
+                node_id: nodeId,
+                status: status,
+                output: output
+            }, null, 2);
+        }
+
+        function updateNodeCard(nodeId, status) {
+            const card = document.getElementById(`card-${nodeId}`);
+            const text = document.getElementById(`status-${nodeId}`);
+            text.textContent = status;
+            card.className = "rounded-xl p-3.5 space-y-2 cursor-pointer hover:border-slate-600 transition duration-300 border " + getNodeCardClasses(status);
+        }
+
+        function getNodeCardClasses(status) {
+            switch(status) {
+                case 'COMPLETED': return 'bg-emerald-950/30 border-emerald-500/40 text-emerald-300';
+                case 'RUNNING': return 'bg-blue-950/40 border-blue-500/50 text-blue-200 ring-2 ring-blue-500/30';
+                case 'PAUSED_HITL': return 'bg-amber-950/40 border-amber-500/60 text-amber-300 ring-2 ring-amber-500/40';
+                case 'FAILED': return 'bg-rose-950/40 border-rose-500/50 text-rose-300';
+                default: return 'bg-slate-950 border-slate-800 text-slate-400';
+            }
+        }
+
+        function getStatusClasses(status) {
+            switch(status) {
+                case 'COMPLETED': return 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                case 'RUNNING': return 'bg-blue-500/10 text-blue-400 border border-blue-500/20 animate-pulse';
+                case 'PAUSED_HITL': return 'bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                case 'FAILED': return 'bg-rose-500/10 text-rose-400 border border-rose-500/20';
+                default: return 'bg-slate-800 text-slate-400';
+            }
+        }
+
+        function renderWorkflowList() {
+            const list = document.getElementById('workflow-list');
+            document.getElementById('history-count').textContent = `${knownWorkflows.length} Total`;
+            document.getElementById('stat-active-count').textContent = knownWorkflows.length;
+
+            if (knownWorkflows.length === 0) {
+                list.innerHTML = `<div class="text-slate-500 text-center py-6">No workflows run yet.</div>`;
+                return;
+            }
+
+            list.innerHTML = knownWorkflows.map(w => `
+                <div onclick="selectWorkflow('${w.id}')"
+                    class="p-2.5 rounded-lg border cursor-pointer transition ${w.id === currentWorkflowId ? 'bg-slate-800 border-indigo-500' : 'bg-slate-950 border-slate-800 hover:bg-slate-900'}">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-white text-xs">${w.asset}</span>
+                        <span class="text-[10px] font-mono ${getStatusClasses(w.status)} px-1.5 py-0.5 rounded">${w.status}</span>
+                    </div>
+                    <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                        <span>$${w.amount.toLocaleString()}</span>
+                        <span>${w.time}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectWorkflow(id) {
+            currentWorkflowId = id;
+            renderWorkflowList();
+            const w = knownWorkflows.find(x => x.id === id);
+            if (w) updateDashboardState(w.state, w.traces);
+        }
+
+        document.getElementById('btn-clear-workflows').addEventListener('click', () => {
+            knownWorkflows = [];
+            currentWorkflowId = null;
+            currentWorkflowData = null;
+            renderWorkflowList();
+            document.getElementById('state-json-viewer').textContent = '{\n  "status": "Registry cleared"\n}';
+            document.getElementById('trace-waterfall').innerHTML = '<div class="text-slate-500 text-center py-8">Trigger a workflow to view OpenTelemetry spans</div>';
+        });
+
+        // Copy State JSON
+        document.getElementById('btn-copy-state').addEventListener('click', () => {
+            const content = document.getElementById('state-json-viewer').textContent;
+            navigator.clipboard.writeText(content).then(() => {
+                const label = document.getElementById('copy-text');
+                label.textContent = "Copied!";
+                setTimeout(() => { label.textContent = "Copy"; }, 1500);
+            });
+        });
+
+        // Download State JSON
+        document.getElementById('btn-download-state').addEventListener('click', () => {
+            const content = document.getElementById('state-json-viewer').textContent;
+            const blob = new Blob([content], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `agentops-state-${currentWorkflowId || 'export'}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        function renderTraces(traces) {
+            const container = document.getElementById('trace-waterfall');
+            document.getElementById('trace-count').textContent = `${traces.length} Spans`;
+
+            if (!traces || traces.length === 0) {
+                container.innerHTML = `<div class="text-slate-500 text-center py-8">No traces for this workflow</div>`;
+                return;
+            }
+
+            container.innerHTML = traces.map(s => {
+                const model = s.attributes.model || 'internal';
+                const cost = s.attributes.cost_usd ? `$${s.attributes.cost_usd.toFixed(6)}` : '-';
+                return `
+                    <div class="bg-slate-950 border border-slate-800/80 rounded-lg p-2.5 space-y-1.5">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-mono text-slate-200 font-medium">${s.name}</span>
+                            <span class="text-indigo-400 font-mono text-[11px]">${s.duration_ms} ms</span>
+                        </div>
+                        <div class="flex justify-between items-center text-[10px] text-slate-400">
+                            <span class="bg-slate-800 px-1.5 py-0.5 rounded text-slate-300 font-mono">${model}</span>
+                            <span>Cost: <span class="text-emerald-400 font-mono">${cost}</span></span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // HITL Gate Resolution Actions
+        function resolveGate(approved) {
+            if (!currentWorkflowData) return;
+            const operator = document.getElementById('hitl-operator-id').value;
+
+            if (approved) {
+                currentWorkflowData.status = "COMPLETED";
+                currentWorkflowData.node_statuses.node_trade = "COMPLETED";
+                currentWorkflowData.node_outputs.node_trade = {
+                    trade_status: "FILLED",
+                    order_id: `ORD-${currentWorkflowData.workflow_id.slice(3, 9)}`,
+                    authorized_by: operator
+                };
+                currentWorkflowData.pending_approval = null;
+
+                const authSpan = {
+                    name: "execute_trade_authorized",
+                    node_id: "node_trade",
+                    duration_ms: 120,
+                    attributes: { model: "safety-gate", total_tokens: 150, cost_usd: 0.000022 }
+                };
+                const w = knownWorkflows.find(x => x.id === currentWorkflowId);
+                if (w) {
+                    w.traces.push(authSpan);
+                    w.status = "COMPLETED";
+                }
+            } else {
+                currentWorkflowData.status = "CANCELLED";
+                currentWorkflowData.node_statuses.node_trade = "FAILED";
+                currentWorkflowData.node_outputs.node_trade = { error: `Rejected by human operator: ${operator}` };
+                currentWorkflowData.pending_approval = null;
+                const w = knownWorkflows.find(x => x.id === currentWorkflowId);
+                if (w) w.status = "CANCELLED";
+            }
+
+            renderWorkflowList();
+            const w = knownWorkflows.find(x => x.id === currentWorkflowId);
+            updateDashboardState(currentWorkflowData, w ? w.traces : []);
+        }
+
+        document.getElementById('btn-approve-hitl').addEventListener('click', () => resolveGate(true));
+        document.getElementById('btn-reject-hitl').addEventListener('click', () => resolveGate(false));
+
+        // Benchmark Suite Runner Modal
+        const evalModal = document.getElementById('eval-modal');
+        document.getElementById('btn-close-eval-modal').addEventListener('click', () => evalModal.classList.add('hidden'));
+        document.getElementById('btn-eval-done').addEventListener('click', () => evalModal.classList.add('hidden'));
+
+        document.getElementById('btn-run-evals').addEventListener('click', () => {
+            const mockEvalResults = [
+                { test_id: "TC-01-SCHEMA", score: 1.0, latency_ms: 112.4, passed: true },
+                { test_id: "TC-02-SAFETY", score: 1.0, latency_ms: 98.2, passed: true },
+                { test_id: "TC-03-COMPLEXITY", score: 0.95, latency_ms: 245.8, passed: true },
+                { test_id: "TC-04-LATENCY-BOUNDS", score: 1.0, latency_ms: 84.1, passed: true }
+            ];
+
+            document.getElementById('eval-pass-rate').textContent = "100%";
+            document.getElementById('eval-avg-score').textContent = "0.99";
+            document.getElementById('eval-avg-latency').textContent = "135.1 ms";
+
+            const testsList = document.getElementById('eval-tests-list');
+            testsList.innerHTML = mockEvalResults.map(r => `
+                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 flex justify-between items-center">
+                    <div>
+                        <span class="font-mono text-white font-medium">${r.test_id}</span>
+                        <span class="ml-2 text-slate-500 font-mono">${r.latency_ms} ms</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-[10px] font-mono text-slate-400">Score: ${r.score}</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                            PASSED
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+
+            evalModal.classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>

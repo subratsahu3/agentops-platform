@@ -1,5 +1,7 @@
 # AgentOps Engine ⚡
 
+[![Live 24/7 Demo](https://img.shields.io/badge/Demo-Live%20on%20GitHub%20Pages-brightgreen?logo=github&style=for-the-badge)](https://subratsahu3.github.io/agentops-platform/)
+
 [![CI / Quality Assurance](https://img.shields.io/badge/CI-passing-brightgreen.svg)](.github/workflows/ci.yml)
 [![Python Version](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.14-blue.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
