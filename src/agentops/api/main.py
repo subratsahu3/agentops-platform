@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+from pathlib import Path
 from typing import Any, Dict, Optional
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 from agentops.core.dag import DAGNode, DAGWorkflow, NodeAction
-from agentops.core.state import WorkflowState, WorkflowStatus
+from agentops.core.state import NodeStatus, WorkflowState, WorkflowStatus
 from agentops.router.model_router import DynamicModelRouter
 from agentops.safety.hitl_gate import HITLSafetyGate, HITLInterceptionException
 from agentops.telemetry.tracer import trace_collector, trace_step
@@ -20,10 +22,38 @@ app = FastAPI(
     version="0.1.0",
 )
 
+DASHBOARD_HTML_PATH = Path(__file__).parent / "templates" / "dashboard.html"
+
 # Shared in-memory service singletons
 router = DynamicModelRouter()
 safety_gate = HITLSafetyGate(risk_threshold=0.70)
 active_workflows: Dict[str, WorkflowState] = {}
+
+
+@app.get("/", response_class=HTMLResponse)
+@app.get("/dashboard", response_class=HTMLResponse)
+def get_dashboard() -> str:
+    """Serve the interactive AgentOps Command Center dashboard."""
+    if not DASHBOARD_HTML_PATH.exists():
+        raise HTTPException(status_code=500, detail="Dashboard template not found")
+    return DASHBOARD_HTML_PATH.read_text(encoding="utf-8")
+
+
+@app.get("/api/workflows")
+def list_all_workflows() -> Dict[str, Any]:
+    """List summary metadata for all active workflows."""
+    return {
+        "workflows": [
+            {
+                "workflow_id": wf.workflow_id,
+                "status": wf.status.value,
+                "data": wf.data,
+                "node_statuses": wf.node_statuses,
+                "created_at": wf.created_at.isoformat(),
+            }
+            for wf in active_workflows.values()
+        ]
+    }
 
 
 class ApprovalRequest(BaseModel):
@@ -81,12 +111,24 @@ def resolve_workflow_gate(workflow_id: str, req: ApprovalRequest) -> Dict[str, A
     if req.approved:
         state.status = WorkflowStatus.RUNNING
         state.log_event("HITL_APPROVED", operator=req.operator_id)
-        # Mark pending approval as resolved
+        # Mark pending approval as resolved and record successful completion
         state.pending_approval = None
         state.update_data("execution_confirmed", True)
+        state.set_node_status(
+            "node_trade",
+            NodeStatus.COMPLETED,
+            output={"trade_status": "FILLED", "order_id": f"ORD-{state.workflow_id[:8]}"}
+        )
+        with trace_step("execute_trade_authorized", state.workflow_id, "node_trade") as attrs:
+            attrs.update({"authorized_by": req.operator_id, "order_status": "FILLED"})
         state.status = WorkflowStatus.COMPLETED
     else:
         state.status = WorkflowStatus.CANCELLED
+        state.set_node_status(
+            "node_trade",
+            NodeStatus.FAILED,
+            output={"error": f"Rejected by human operator: {req.reason}"}
+        )
         state.log_event("HITL_REJECTED", operator=req.operator_id, reason=req.reason)
         state.pending_approval = None
 

@@ -164,3 +164,32 @@ def test_telemetry_tracing():
     assert len(traces) >= 1
     assert traces[0].node_id == "node_x"
     assert traces[0].attributes["custom_metric"] == 42
+
+
+def test_dashboard_endpoint():
+    """Verify that the Command Center dashboard HTML is served properly."""
+    from fastapi.testclient import TestClient
+    from agentops.api.main import app
+
+    client = TestClient(app)
+    response = client.get("/dashboard")
+    assert response.status_code == 200
+    assert "AgentOps" in response.text
+    assert "Execution DAG Topology" in response.text
+    assert "Human-in-the-Loop" in response.text
+
+
+def test_api_workflows_listing():
+    """Verify workflow listing and health endpoints."""
+    from fastapi.testclient import TestClient
+    from agentops.api.main import app
+
+    client = TestClient(app)
+    health_res = client.get("/health")
+    assert health_res.status_code == 200
+    assert health_res.json()["status"] == "healthy"
+
+    wf_res = client.get("/api/workflows")
+    assert wf_res.status_code == 200
+    assert "workflows" in wf_res.json()
+
