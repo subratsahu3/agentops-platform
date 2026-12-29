@@ -9,7 +9,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
-from agentops.core.dag import DAGNode, DAGWorkflow, NodeAction
+from agentops.core.dag import DAGNode, DAGWorkflow
 from agentops.core.state import NodeStatus, WorkflowState, WorkflowStatus
 from agentops.router.model_router import DynamicModelRouter
 from agentops.safety.hitl_gate import HITLSafetyGate, HITLInterceptionException
