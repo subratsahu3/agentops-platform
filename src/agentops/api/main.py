@@ -175,7 +175,7 @@ async def launch_research_pipeline(sub: WorkflowSubmission) -> Dict[str, Any]:
     async def synthesize_strategy(s: WorkflowState) -> Dict[str, Any]:
         with trace_step("synthesize_strategy", s.workflow_id, "node_strategy") as attrs:
             prompt = (
-                f"Perform mathematical risk synthesis and prove optimal hedging strategy for "
+                "Perform mathematical risk synthesis and prove optimal hedging strategy for "
                 f"{s.data['target_asset']} with balance ${s.data['trade_amount_usd']:,.2f}"
             )
             decision = router.route(prompt)
