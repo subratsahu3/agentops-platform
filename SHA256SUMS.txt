@@ -1,5 +1,5 @@
 # SHA-256 repository integrity fingerprint manifest (LF-normalized for text)
-# MERKLE_ROOT_SHA256: a242f792d3ef41316c18e5ca846572ada1f4e281352add9470d71cc81c7286f1
+# MERKLE_ROOT_SHA256: 28243dbfb81c76a7da8f51a88b7c267c2a250c3d4d82d5ba4b4883b1fc962287
 51c04120be283d1a4b8347d9f3c754e33f0e8f54e909dcce4f0d61289f21dc50  .github/CODEOWNERS
 931e92f85c7d905ddc8a185338b683a65e4400df7fcbb64d3403cfc8aef40735  .github/dependabot.yml
 35ec1a81d5248064ecf05de1b1775c734daba9592a205da2ab7326752a0e94d2  .github/workflows/ci.yml
@@ -29,4 +29,4 @@ a81479c2d48e064423bba49a98e753692ff44efa30515b1be5d714ab0bd607e1  src/agentops/c
 d1fd67e5407dea87fc4bb95a00e8fc1ccf79dca0efccb01116d988747044e83f  src/agentops/router/model_router.py
 023a4aee154da563586ca6fdf74b24c1b486e7bcdcf9310d89a021370ecb6026  src/agentops/safety/hitl_gate.py
 91c6d59ebeeae4698342ceffdb6fecdbf41ba8f7d4818ce7a76fc4cbf1b9b66e  src/agentops/telemetry/tracer.py
-e599206c85a192de3097b9dd7cca93a223d163aab12817ec5cd88397fb942365  tests/test_agentops.py
+90073f061ae5e606318fc7389e591ca12133318968534db7948ddf130b0a865d  tests/test_agentops.py

@@ -193,3 +193,55 @@ def test_api_workflows_listing():
     assert wf_res.status_code == 200
     assert "workflows" in wf_res.json()
 
+
+def test_api_telemetry_evals_and_workflow_lifecycle():
+    """Exercise telemetry, benchmark, research pipeline, HITL approve/reject, and cleanup."""
+    from fastapi.testclient import TestClient
+    from agentops.api.main import app
+
+    client = TestClient(app)
+
+    # Telemetry & benchmark suite
+    assert client.get("/metrics/telemetry").status_code == 200
+    bench = client.post("/evals/benchmark")
+    assert bench.status_code == 200
+    assert bench.json()["passed_tests"] >= 1
+
+    # Missing workflow handling
+    assert client.get("/workflows/does-not-exist").status_code == 404
+    assert client.delete("/workflows/does-not-exist").status_code == 404
+
+    # High-value trade halts for HITL approval -> approve
+    res = client.post(
+        "/workflows/research-pipeline",
+        json={"workflow_name": "test-approve", "target_asset": "NVDA", "trade_amount_usd": 25000},
+    )
+    assert res.status_code == 200
+    wf_id = res.json()["workflow_id"]
+    assert client.get(f"/workflows/{wf_id}").status_code == 200
+    assert client.get("/api/workflows").status_code == 200
+    appr = client.post(
+        f"/workflows/{wf_id}/approve",
+        json={"approved": True, "operator_id": "op-1", "reason": "Verified risk"},
+    )
+    assert appr.status_code == 200
+    # Second approval should fail with 400 (no pending gate)
+    assert client.post(f"/workflows/{wf_id}/approve", json={"approved": True, "operator_id": "op-1"}).status_code == 400
+    assert client.delete(f"/workflows/{wf_id}").status_code == 200
+
+    # High-value trade halts -> reject
+    res2 = client.post(
+        "/workflows/research-pipeline",
+        json={"workflow_name": "test-reject", "target_asset": "AMD", "trade_amount_usd": 25000},
+    )
+    assert res2.status_code == 200
+    wf_id2 = res2.json()["workflow_id"]
+    rej = client.post(
+        f"/workflows/{wf_id2}/approve",
+        json={"approved": False, "operator_id": "op-2", "reason": "Too volatile"},
+    )
+    assert rej.status_code == 200
+
+    # Clear all workflows
+    assert client.delete("/workflows").status_code == 200
+
