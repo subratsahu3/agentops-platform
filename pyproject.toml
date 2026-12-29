@@ -7,7 +7,7 @@ name = "agentops-engine"
 version = "0.1.0"
 description = "Production-grade, distributed AI agent orchestration, dynamic cost-routing, and evaluation engine."
 readme = "README.md"
-authors = [{ name = "Engineer", email = "engineer@example.com" }]
+authors = [{ name = "Subrat Sahu", email = "subratsahu195@gmail.com" }]
 license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = [
@@ -30,6 +30,7 @@ dev = [
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 
 [tool.ruff]
